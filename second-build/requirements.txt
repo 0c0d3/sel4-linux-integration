@@ -1,0 +1,23 @@
+# Dependencies for the first build
+
+## System packages (Debian/Ubuntu based)
+
+```
+apt-get install -y \
+  git python3 python3-venv cmake ninja-build build-essential \
+  bison flex libelf-dev libdw-dev dwarves gawk \
+  zlib1g-dev libbz2-dev liblzma-dev libzstd-dev libssl-dev pkg-config \
+  bc cpio rsync kmod protobuf-compiler \
+  qemu-system-x86
+```
+
+## Python modules
+
+```
+pip install pyyaml jinja2 pyelftools lxml ply typing_extensions protobuf
+```
+
+Notes:
+- `qemu-system-x86` is only needed to run the VM.
+- `protobuf-compiler` provides `protoc`; if it is not packaged, a protoc
+  binary from the official protobuf release works.
