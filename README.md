@@ -75,7 +75,7 @@ personality/driver tests) on QEMU x86_64, including the driver modules
 (PCI, IRQ, DMA, RTC, ATA, PIT, NIC) and the network stack. It was verified on
 **two cold boots** of the VM with identical results.
 
-The compiled artifacts of the first build are in `builds/first-build/` with
+The compiled artifacts of the first build are in `first-build/` with
 their checksums and QEMU invocation (`MANIFEST.txt`); see `BUILD.md`.
 
 ## GIF

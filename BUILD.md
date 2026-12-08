@@ -20,7 +20,7 @@ kernel was modified for this project.
 - cmake 4.5.1
 - ninja 1.13.2
 
-## Artifacts (`builds/first-build/`)
+## Artifacts (`first-build/`)
 
 | File | Size | SHA-256 |
 |---|---|---|
