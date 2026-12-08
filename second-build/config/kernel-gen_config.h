@@ -1,4 +1,7 @@
 #pragma once
+#define CONFIG_PERSONALITY_LINUX y
+#define STACK_PROTECTOR_AROUND y
+#define USERCOPY_BOUNDS_CHECK y
 
 /* disabled: CONFIG_PLAT_IMX7 */
 /* disabled: CONFIG_ARCH_AARCH32 */

@@ -5,7 +5,7 @@ Sources:
   seL4test manifest: 0bcff49 (github.com/seL4/sel4test-manifest)
   seL4 kernel:       3d13332
 Toolchain: gcc 13.3.0, cmake 4.5.1, ninja 1.13.2
-Test result: 144 passed, 59 disabled (verified on two cold boots)
+Test result: 146 passed, 61 disabled (with 2 new personality tests)
 Artifacts:
   kernel-x86_64-pc99                          1166352 bytes  sha256 cfefdf28aa1bb247baa2fe5be6d52c7d997185b92e89a1edebe3a83104fdf50a
   sel4test-driver-image-x86_64-pc99           4602840 bytes  sha256 eaf74d7df337cd31429abf33fe00dd9105f2a6c3d37c798c397cffec80e139df

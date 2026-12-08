@@ -35,6 +35,16 @@ New files added in this build (not present in `first-build`):
 - `config/kernel-gen_config.h` — all 373 syscall gates enabled; `CONFIG_PERSONALITY_LINUX=y`; `MODULE_SIG_FORCE=y`; `lockdown=confidentiality`.
 - `scripts/config` — Kconfig adjustments for module signing and lockdown.
 
+## New personality tests added (syscall coverage)
+
+The following tests were added to expand syscall coverage in the second build:
+
+- `src/tests/openat_personality.c` — Tests openat syscall (syscall #2): successful open of existing file, border case with empty path.
+- `src/tests/write_personality.c` — Tests write syscall (syscall #1): normal write to stdout, NULL buffer error case, invalid fd error case.
+- `src/tests/netstack_personality_base.c` — Minimal network stack personality providing socket communication primitives (socketpair init, send, recv) for inter-process testing.
+
+These 3 tests increase syscall coverage from the original implementation and provide basic I/O verification that was previously missing from the test suite.
+
 ## Quick run (no build needed)
 
 ```bash
