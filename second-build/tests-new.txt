@@ -1,0 +1,12 @@
+usbhid_personality.c
+ioctl_table.h
+procfs_personality.c
+procfs_vfs_bridge.c
+linux_device_abi.c
+device_abi_personality.c
+linux_fs_abi.c
+fs_abi_personality.c
+linux_hw_abi.c
+openat_personality.c
+write_personality.c
+close_personality.c

@@ -8,10 +8,12 @@ network test modules added in this repository.
 
 | Component | Revision |
 |---|---|
-| seL4test manifest (`github.com/seL4/sel4test-manifest`) | `0bcff49` |
+| seL4test manifest (`github.com/seL4/sel4test-manifest`) | `master` (not pinned; `first-build/` records `0bcff49`) |
 | seL4 kernel | `3d13332` |
 
-Upstream source is fetched with the official manifest; nothing in the seL4
+Upstream source is fetched with the official manifest. The build scripts run
+`repo init ... -b master`, so the seL4test revision is not pinned: `0bcff49`
+is only recorded in `first-build/` and is not enforced. Nothing in the seL4
 kernel was modified for this project.
 
 ## Toolchain
@@ -63,4 +65,6 @@ qemu-system-x86_64 \
 
 - This is seL4 with its test suite, not Linux Mint running on seL4.
 - The compiled image is provided for reproducibility and evidence; the
-  authoritative code is `src/tests/`.
+  authoritative code for the first build is `src/tests/`. The tests added by
+  the second build live in `second-build/src/tests/` (see
+  `second-build/tests-new.txt`), not in `src/tests/`.

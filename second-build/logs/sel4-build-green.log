@@ -1,0 +1,8 @@
+[1/4] Linking CXX executable apps/sel4test-driver/sel4test-tests/sel4test-tests
+/usr/bin/ld: warning: /tmp/opencode/sel4-work/build/lib/crtn.o: missing .note.GNU-stack section implies executable stack
+/usr/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+[2/4] Generate CPIO archive archive.o
+[3/4] Linking C executable apps/sel4test-driver/sel4test-driver
+/usr/bin/ld: warning: /tmp/opencode/sel4-work/build/lib/crtn.o: missing .note.GNU-stack section implies executable stack
+/usr/bin/ld: NOTE: This behaviour is deprecated and will be removed in a future version of the linker
+[4/4] Generating ../../images/sel4test-driver-image-x86_64-pc99

@@ -1,0 +1,47 @@
+== Conteo de archivos ==
+second-build/src/tests: 59 archivos
+first-build/src/tests:  16 archivos
+OK   second-build tiene más archivos que first-build
+
+== tests-new.txt ==
+OK   existe usbhid_personality.c (src/tests o src/abi)
+OK   existe ioctl_table.h (src/tests o src/abi)
+OK   existe procfs_personality.c (src/tests o src/abi)
+OK   existe procfs_vfs_bridge.c (src/tests o src/abi)
+OK   existe linux_device_abi.c (src/tests o src/abi)
+OK   existe device_abi_personality.c (src/tests o src/abi)
+OK   existe linux_fs_abi.c (src/tests o src/abi)
+OK   existe fs_abi_personality.c (src/tests o src/abi)
+OK   existe linux_hw_abi.c (src/tests o src/abi)
+OK   existe openat_personality.c (src/tests o src/abi)
+OK   existe write_personality.c (src/tests o src/abi)
+OK   existe close_personality.c (src/tests o src/abi)
+entradas: 12, existentes: 12
+OK   tests-new.txt: 12 entradas, todas existen
+
+== Números de tests (144/59 first-build y 128/59 second-build tienen evidencia) ==
+OK   README.md no contiene números de tests sin evidencia
+OK   TESIS.md no contiene números de tests sin evidencia
+OK   second-build/README.md no contiene números de tests sin evidencia
+OK   second-build/MANIFEST.txt no contiene números de tests sin evidencia
+OK   TESIS.md cita 144 tests passed
+OK   README.md cita 144 tests
+OK   MANIFEST cita 144/59 como evidencia de first-build
+
+== README del second-build: rutas src/tests mencionadas ==
+OK   menciona src/tests/pci_personality.c y existe
+OK   menciona src/tests/procfs_personality.c y existe
+OK   menciona src/tests/procfs_vfs_bridge.c y existe
+OK   menciona src/tests/usbhid_personality.c y existe
+
+== MANIFEST: sin artefactos inventados ==
+OK   MANIFEST no publica hashes ni tamaños de artefactos
+OK   no hay artefacto kernel-x86_64-pc99 (y el MANIFEST no lo inventa)
+OK   no hay artefacto sel4test-driver-image-x86_64-pc99 (y el MANIFEST no lo inventa)
+
+== Configuración del kernel ==
+OK   sin afirmaciones de 373 gates / MODULE_SIG_FORCE / lockdown
+OK   kernel-gen_config.h agrega 3 defines sobre first-build
+
+== Resumen ==
+RESULTADO: PASS (0 fallos)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the published first build in QEMU.
+# Run the second build in QEMU (build it first; see README.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec qemu-system-x86_64 \

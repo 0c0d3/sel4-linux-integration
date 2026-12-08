@@ -93,5 +93,5 @@ banner, each test running, PASSED lines and the final suite summary).
 
 ## Build and run
 
-See `scripts/` and the appendix of `TESIS.md`: build with the official
-`sel4test-manifest`, CMake/Ninja, and `./simulate` for QEMU.
+See `scripts/` and `BUILD.md`: build with the official `sel4test-manifest`,
+CMake/Ninja, and `./simulate` for QEMU.
