@@ -16,6 +16,7 @@
 
 #include <sel4test/test.h>
 #include "../test.h"
+#include "posix_shim.h"
 
 static int
 test_read_personality(void)
@@ -25,7 +26,7 @@ test_read_personality(void)
     const char msg[] = "hola";
     ssize_t n;
 
-    if (pipe(fds) != 0) {
+    if (px_pipe(fds) != 0) {
         test_assert(0);
         return sel4test_get_result();
     }
@@ -41,8 +42,8 @@ test_read_personality(void)
     n = sys_read(fds[0], buf, sizeof(buf));
     test_assert(n == (ssize_t)(sizeof(msg) - 1) && memcmp(buf, msg, n) == 0);
 
-    close(fds[0]);
-    close(fds[1]);
+    px_close(fds[0]);
+    px_close(fds[1]);
     return sel4test_get_result();
 }
 

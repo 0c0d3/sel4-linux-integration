@@ -17,12 +17,13 @@
 
 #include <sel4test/test.h>
 #include "../test.h"
+#include "posix_shim.h"
 
 static int
 test_lseek_personality(void)
 {
     const char *path = "/tmp/test_sel4.txt";
-    int fd = open(path, O_RDONLY);
+    int fd = px_openat(AT_FDCWD, path, O_RDONLY, 0);
 
     if (fd < 0) {
         test_assert(0);
@@ -30,21 +31,21 @@ test_lseek_personality(void)
     }
 
     /* (1) SEEK_SET a 0: retorna el nuevo offset (0) */
-    test_eq(lseek(fd, 0, SEEK_SET), 0);
+    test_eq(px_lseek(fd, 0, SEEK_SET), 0);
 
     /* (2) SEEK_END: retorna el tamaño del archivo */
-    test_geq(lseek(fd, 0, SEEK_END), 0);
+    test_geq(px_lseek(fd, 0, SEEK_END), 0);
 
     /* (3) SEEK_CUR negativo desde 0: falla con EINVAL */
-    lseek(fd, 0, SEEK_SET);
+    px_lseek(fd, 0, SEEK_SET);
     errno = 0;
-    test_assert(lseek(fd, -1, SEEK_CUR) == -1 && errno == EINVAL);
+    errno = 0; test_assert(px_lseek(fd, -1, SEEK_CUR) == -1 && errno == EINVAL);
 
     /* (4) fd inválido: falla con EBADF */
     errno = 0;
-    test_assert(lseek(-1, 0, SEEK_SET) == -1 && errno == EBADF);
+    errno = 0; test_assert(px_lseek(-1, 0, SEEK_SET) == -1 && errno == EBADF);
 
-    close(fd);
+    px_close(fd);
     return sel4test_get_result();
 }
 

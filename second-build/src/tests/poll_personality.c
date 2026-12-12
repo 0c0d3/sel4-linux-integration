@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include <sel4test/test.h>
+#include "posix_shim.h"
 
 static int test_poll_personality(void)
 {
@@ -23,7 +24,7 @@ static int test_poll_personality(void)
     struct pollfd pfd;
     char byte = 'x';
 
-    if (pipe(p) != 0) {
+    if (px_pipe(p) != 0) {
         return 1;
     }
 
@@ -32,22 +33,22 @@ static int test_poll_personality(void)
     pfd.revents = 0;
 
     /* (1) Empty pipe: poll() times out after 100 ms with return 0. */
-    test_assert(poll(&pfd, 1, 100) == 0);
+    test_assert(px_poll(&pfd, 1, 100) == 0);
 
     /* (2) One byte available: poll() reports POLLIN. */
-    if (write(p[1], &byte, 1) != 1) {
+    if (px_write(p[1], &byte, 1) != 1) {
         return 1;
     }
     pfd.revents = 0;
-    test_assert(poll(&pfd, 1, 100) == 1 && (pfd.revents & POLLIN));
+    test_assert(px_poll(&pfd, 1, 100) == 1 && (pfd.revents & POLLIN));
 
     /* (3) Closed descriptor: poll() reports POLLNVAL. */
-    close(p[0]);
+    px_close(p[0]);
     pfd.fd = p[0];
     pfd.revents = 0;
-    test_assert(poll(&pfd, 1, 0) == 1 && (pfd.revents & POLLNVAL));
+    test_assert(px_poll(&pfd, 1, 0) == 1 && (pfd.revents & POLLNVAL));
 
-    close(p[1]);
+    px_close(p[1]);
     return sel4test_get_result();
 }
 

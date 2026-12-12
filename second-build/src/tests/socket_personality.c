@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include <sel4test/test.h>
+#include "posix_shim.h"
 
 static int test_socket_personality(void)
 {
@@ -23,20 +24,20 @@ static int test_socket_personality(void)
     int sv[2];
 
     /* (1) A Unix stream socket is created successfully. */
-    fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    fd = px_socket(AF_UNIX, SOCK_STREAM, 0);
     test_assert(fd >= 0);
 
     /* (2) An invalid domain is rejected with EAFNOSUPPORT. */
     errno = 0;
-    test_assert(socket(-1, SOCK_STREAM, 0) == -1 && errno == EAFNOSUPPORT);
+    test_assert(px_socket(-1, SOCK_STREAM, 0) == -1 && errno == EAFNOSUPPORT);
 
     /* (3) socketpair() returns two valid descriptors. */
-    test_assert(socketpair(AF_UNIX, SOCK_STREAM, 0, sv) == 0 &&
+    test_assert(px_socketpair(AF_UNIX, SOCK_STREAM, 0, sv) == 0 &&
                 sv[0] >= 0 && sv[1] >= 0);
 
-    close(sv[0]);
-    close(sv[1]);
-    close(fd);
+    px_close(sv[0]);
+    px_close(sv[1]);
+    px_close(fd);
     return sel4test_get_result();
 }
 

@@ -1,97 +1,82 @@
-# seL4 Linux Integration - thesis and code
+# seL4 Linux-personality (M0/M1 skeleton)
 
-Thesis work on building a "Linux personality" (ABI and services) on top of
-the seL4 microkernel, with tests that run inside the official seL4test suite.
+A minimal, auditable **Linux ABI personality** that runs a real static Linux
+ELF binary on top of the **seL4 microkernel** (x86_64, QEMU) — no Linux kernel,
+no Linux VM. The guest binary issues Linux syscalls; the personality translates
+them to seL4 invocations.
 
-## Authorship and licenses
+This is the M0/M1 slice of the `lfs-on-sel4` plan (see `docs/`): enough to boot
+a static `hello` ELF that writes to the serial console and exits cleanly.
 
-- **Thesis** (`TESIS.md`): author **0c0d3**, licensed under
-  **Creative Commons Attribution 4.0 International (CC-BY-4.0)**.
-- **Code**: released under **MIT** for anyone to use, modify and
-  redistribute. Files integrated into seL4test keep their original
-  **BSD-2-Clause** headers.
-- This README is shared with the thesis under CC-BY-4.0.
+## What this is (and is not)
 
-## Third-party licenses used or referenced
+- **Is:** a freestanding seL4 root-task that loads an ELF64 and handles a small
+  Linux syscall subset (`write`, `brk`/`mmap`-brk, `exit_group`, `arch_prctl`
+  stubs) so a real, statically-linked Linux x86_64 binary runs.
+- **Is not:** a Linux kernel, a POSIX-complete libc, or a multi-process OS.
+  Filesystem, networking, drivers beyond serial, and dynamic linking come in
+  later milestones (the seL4 virtio drivers + a real VFS layer).
 
-| Project | License | Use |
-|---|---|---|
-| seL4 | BSD-2-Clause (docs CC-BY-SA-4.0) | microkernel the tests run on |
-| seL4test | BSD-2-Clause (docs CC-BY-SA-4.0) | test suite and framework |
-| Linux kernel | GPL-2.0 | base build configuration only |
-| musl | MIT | libc used by the seL4test environment |
-| nanopb | zlib | protocol generation inside the build |
-| protobuf | BSD-3-Clause | protoc compiler for the build |
-| kernel-hardening-checker | GPL-3.0 | static configuration analysis |
-| Linux Mint 22.3 | mixed free-software licenses (Linux kernel GPL-2.0; Mint tools GPL-2+/GPL-3+; Cinnamon/Nemo GPL-2+) | host OS used to build and run the QEMU VM |
-| NVIDIA proprietary driver | proprietary (NVIDIA license terms) | installed on the host; not part of this repository and not redistributed |
+## Layout
 
-Every project keeps the license of its respective owners. This repository
-only adds the new code of the personality tests.
+```
+src/personality/   linux_syscall.h/c  — Linux x86_64 syscall decode + dispatch
+                   elf_loader.h/c     — minimal ELF64 PT_LOAD loader
+src/runtime/       guest_process.c    — seL4 VSpace/TCB setup + fault/syscall loop
+                   main.c             — seL4 root-task entrypoint
+src/guest/         hello.S            — tiny static Linux ELF (no libc) for M0
+scripts/           build-m0-image.sh  — builds a bootable seL4+rootserver image
+                   run-qemu-m0.sh     — boots it under qemu-system-x86_64
+docs/              STATUS.md          — milestone status / evidence
+```
 
-### Host environment note
+## Build (host, reproduces the image)
 
-The project was built and the VM was run on Linux Mint 22.3 (Cinnamon).
-Mint is a GNU/Linux distribution: its components carry their own licenses (the
-Linux kernel is GPL-2.0; most of Mint's own tools are GPL-2+ or GPL-3+), and
-its trademark and artwork are not covered by those code licenses. The
-proprietary NVIDIA kernel driver installed on the host is closed source,
-governed by NVIDIA's license terms, and is not included or redistributed
-here.
+Prereqs: `repo`, `cmake`, `ninja`, `gcc-multilib` (or a cross x86_64-linux-gnu
+toolchain), `python3` (+ `pip install sel4-deps camkes-deps`), `qemu-system-x86`.
 
-## Contents
+```sh
+# 1. fetch seL4 + sel4test (pinned manifest)
+mkdir -p ~/sel4test && cd ~/sel4test
+repo init -u https://github.com/seL4/sel4test-manifest.git
+repo sync
 
-- `TESIS.md`: thesis document (problem, architecture, methodology, results,
-  limits, roadmap).
-- `src/tests/`: the personality/driver test modules added to seL4test:
-  - `linux_personality.c`: mmap, pipe, socket, socketpair, fork/exec+wait,
-    simple epoll.
-  - `vfs_personality.c`: fd table, pipe, in-memory file, errno-style errors.
-  - `epoll_personality.c`: level-triggered epoll add/del/wait.
-  - `shm_personality.c`: shared memory between two processes.
-  - `tcp_personality.c`: TCP-like connection with chunking and checksum.
-  - `exec_personality.c`: load and run an ELF in a new process.
-  - `dma_personality.c`: DMA manager without IOMMU, bounce buffer and range
-    validation.
-  - `irq_personality.c`: IRQ delivery to a notification with ack and badge.
-  - `pci_personality.c`: PCI enumeration through IOPort caps.
-  - `netstack_personality.c`: Ethernet/IPv4/ARP/UDP with safe parsing.
-  - `rtc_personality.c`, `ata_personality.c`, `fb_personality.c`,
-    `pit_personality.c`, `nic_personality.c`: RTC/CMOS, ATA PIO, framebuffer,
-    PIT timer and NIC probe drivers.
-- `src/exec-payload/`: source of the tiny ELF payload used by the exec test.
-- `docs/agent-notes/`: design notes of each module (APIs, risks, limits).
-- `docs/driver-framework/`: driver skeleton (MMIO, IRQ, DMA ring) and notes.
-- `config/`: kernel configuration of the build and the main build settings.
-- `evidence/`: full QEMU console log of the suite run.
-- `scripts/`: build the seL4test workspace, install the tests and run the
-  suite, and regenerate the GIF.
+# 2. drop this personality in as an sel4test app
+ln -s /path/to/this/repo/src/linux-personality projects/sel4test/apps/linux-personality
 
-## Results
+# 3. configure + build (x86_64, simulation)
+mkdir -p build && cd build
+../init-build.sh -DPLATFORM=x86_64 -DSIMULATION=TRUE -DLibSel4TestPrinterRegex=LINUX-COMPAT
+ninja
 
-The full seL4test suite passes with **144 tests** (124 stock + 20 new
-personality/driver tests) on QEMU x86_64, including the driver modules
-(PCI, IRQ, DMA, RTC, ATA, PIT, NIC) and the network stack. It was verified on
-**two cold boots** of the VM with identical results.
+# 4. run
+./simulate
+```
 
-The compiled artifacts of the first build are in `first-build/` with
-their checksums and QEMU invocation (`MANIFEST.txt`); see `BUILD.md`.
+`run-qemu-m0.sh` wraps the simulate step and captures serial output to
+`evidence/boot.log`.
 
-## GIF
+## The demo (M0)
 
-`sel4-suite.gif`: terminal recording of the real seL4 VM output (kernel
-banner, each test running, PASSED lines and the final suite summary).
+The guest (`src/guest/hello.S`) issues Linux syscalls directly:
 
-## Known limits
+```
+write(1, "Hello from Linux-on-seL4!\n", 26)
+exit(0)
+```
 
-- This is not Linux Mint running on seL4: it is the ABI personality and
-  userspace driver layer on top of the verified microkernel.
-- No DRM/GPU stack exists for seL4; NVIDIA does not run natively.
-- Without IOMMU there is no real DMA isolation (mitigated with bounce buffers
-  and range validation and documented as such).
-- No kernel is impenetrable: zero-days cannot be tested by definition.
+The personality's fault handler decodes the syscall, performs the write via the
+seL4 debug putchar / serial path, and stops the guest cleanly. The boot log shows
+the banner and a clean exit — proof the Linux syscall ABI is being served by our
+seL4 personality, not by Linux.
 
-## Build and run
+## Status / honest gaps
 
-See `scripts/` and `BUILD.md`: build with the official `sel4test-manifest`,
-CMake/Ninja, and `./simulate` for QEMU.
+See [`docs/STATUS.md`](docs/STATUS.md). Headline: M0 (this repo) is a working,
+bootable proof of the syscall-personality path. It is **not** a full Linux: no
+dynamic linker, no fork/exec, no /proc, no drivers beyond serial, no real
+network storage — those are M1+ (tracked there).
+
+## License
+
+MIT (this glue code). seL4 and its tools are under their own upstream licenses.

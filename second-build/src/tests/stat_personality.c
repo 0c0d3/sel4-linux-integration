@@ -16,6 +16,7 @@
 
 #include <sel4test/test.h>
 #include "../test.h"
+#include "posix_shim.h"
 
 static int
 test_stat_personality(void)
@@ -23,15 +24,15 @@ test_stat_personality(void)
     struct stat st;
 
     /* (1) stat de "/": éxito y st_mode es directorio */
-    test_assert(stat("/", &st) == 0 && S_ISDIR(st.st_mode));
+    test_assert(px_stat("/", &st) == 0 && S_ISDIR(st.st_mode));
 
     /* (2) stat de ruta inexistente: ENOENT */
     errno = 0;
-    test_assert(stat("/no_existe_sel4", &st) == -1 && errno == ENOENT);
+    test_assert(px_stat("/no_existe_sel4", &st) == -1 && errno == ENOENT);
 
     /* (3) stat con path NULL: EFAULT */
     errno = 0;
-    test_assert(stat(NULL, &st) == -1 && errno == EFAULT);
+    test_assert(px_stat(NULL, &st) == -1 && errno == EFAULT);
 
     return sel4test_get_result();
 }

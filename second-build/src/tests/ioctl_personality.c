@@ -19,6 +19,7 @@
 #include "../test.h"
 
 #include "ioctl_table.h"
+#include "posix_shim.h"
 
 static int
 ioctl_tiocgwinsz(int fd, void *arg)
@@ -47,7 +48,7 @@ ioctl_fionread(int fd, void *arg)
      * The pipe is owned by the personality underneath: ask how many bytes
      * are available without consuming them.
      */
-    if (ioctl(fd, FIONREAD, pending) < 0) {
+    if (px_ioctl(fd, FIONREAD, pending) < 0) {
         return -errno;
     }
     return 0;
@@ -117,16 +118,16 @@ test_ioctl_personality(void)
     test_assert(ret == 0 && ws.ws_col == 80 && ws.ws_row == 25);
 
     /* (2) FIONREAD: pending bytes on a pipe equal the bytes written. */
-    if (pipe(fds) != 0) {
+    if (px_pipe(fds) != 0) {
         test_assert(0);
         return sel4test_get_result();
     }
-    written = write(fds[1], msg, sizeof(msg) - 1);
+    written = px_write(fds[1], msg, sizeof(msg) - 1);
     (void)written;
-    ret = personality_ioctl(fds[0], FIONREAD, &pending);
+    ret = px_ioctl(fds[0], FIONREAD, &pending);
     test_assert(ret == 0 && pending == (int)(sizeof(msg) - 1));
-    close(fds[0]);
-    close(fds[1]);
+    px_close(fds[0]);
+    px_close(fds[1]);
 
     /* (3) Unknown request: -ENOTTY. */
     test_eq(personality_ioctl(-1, 0xdeadbeefUL, NULL), -ENOTTY);

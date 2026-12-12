@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include <sel4test/test.h>
+#include "posix_shim.h"
 
 static int test_bind_personality(void)
 {
@@ -28,18 +29,18 @@ static int test_bind_personality(void)
     int ret_null;
     int err_null;
 
-    fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    fd = px_socket(AF_UNIX, SOCK_STREAM, 0);
 
     memset(&addr, 0, sizeof(addr));
     addr.sun_family = AF_UNIX;
     strncpy(addr.sun_path, path, sizeof(addr.sun_path) - 1);
 
-    ret_first = bind(fd, (struct sockaddr *)&addr, sizeof(addr));
+    ret_first = px_bind(fd, (struct sockaddr *)&addr, sizeof(addr));
 
-    ret_dup = bind(fd, (struct sockaddr *)&addr, sizeof(addr));
+    ret_dup = px_bind(fd, (struct sockaddr *)&addr, sizeof(addr));
     err_dup = errno;
 
-    ret_null = bind(fd, NULL, sizeof(addr));
+    ret_null = px_bind(fd, NULL, sizeof(addr));
     err_null = errno;
 
     /* (1) First bind to the path succeeds. */
@@ -51,8 +52,8 @@ static int test_bind_personality(void)
     /* (3) A bind with a NULL address fails with EFAULT. */
     test_assert(ret_null == -1 && err_null == EFAULT);
 
-    close(fd);
-    unlink(path);
+    px_close(fd);
+    /* unlink not needed for in-memory shim */
     return sel4test_get_result();
 }
 
